@@ -1,0 +1,299 @@
+/* Globale Styles: Design-Tokens, Grundlayout und Bausteine, die mehrere Komponenten teilen.
+   Komponentenspezifisches CSS steht in den jeweiligen .vue-Dateien (scoped). */
+
+:root {
+    --bg: #0a0e0c;
+    --surface: #111815;
+    --raised: #18211d;
+    --line: #223029;
+    --fg: #eef4f0;
+    --muted: #8b9b92;
+    --faint: #5d6c64;
+    --a: #1ed760;
+    --a-ink: #04210f;
+    --b: #ffb547;
+    --b-ink: #2a1700;
+    --warn: #ff8a6b;
+    --sc: #ff4d8d;
+    --sd: #5b8cff;
+    --se: #b27cff;
+    --sink: #140a12;
+    --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    --r-lg: 8px;
+    --r-md: 6px;
+    color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+    --bg: #f3f6f4;
+    --surface: #ffffff;
+    --raised: #e9efeb;
+    --line: #d3ddd7;
+    --fg: #0d1511;
+    --muted: #526158;
+    --faint: #788880;
+    --a: #12a24a;
+    --a-ink: #04210f;
+    --b: #c26f00;
+    --b-ink: #fff4e3;
+    --warn: #d4411f;
+    --sc: #d6336c;
+    --sd: #2f5fe0;
+    --se: #8a4fd6;
+    --sink: #ffffff;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme='dark']) {
+        --bg: #f3f6f4;
+        --surface: #ffffff;
+        --raised: #e9efeb;
+        --line: #d3ddd7;
+        --fg: #0d1511;
+        --muted: #526158;
+        --faint: #788880;
+        --a: #12a24a;
+        --a-ink: #04210f;
+        --b: #c26f00;
+        --b-ink: #fff4e3;
+        --warn: #d4411f;
+        --sc: #d6336c;
+        --sd: #2f5fe0;
+        --se: #8a4fd6;
+        --sink: #ffffff;
+        color-scheme: light;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    background: var(--bg);
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 500 15px/1.5 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+.wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    font-size: 13px;
+    font-weight: 700;
+}
+.btn:hover {
+    border-color: var(--muted);
+}
+.btn.a {
+    background: var(--a);
+    border-color: var(--a);
+    color: var(--a-ink);
+}
+.btn.b {
+    background: var(--b);
+    border-color: var(--b);
+    color: var(--b-ink);
+}
+.btn.ghost {
+    background: transparent;
+}
+
+/* ---------- Panels ---------- */
+.panel {
+    --c: var(--a);
+    padding: 18px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+.panel[data-slot='B'] {
+    --c: var(--b);
+}
+.panel.empty {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    min-height: 150px;
+    text-align: center;
+    color: var(--muted);
+    border-style: dashed;
+    background: transparent;
+}
+.panel.empty p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.utag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.utag i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+}
+.utag span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- Cover (Bild oder Platzhalter) ---------- */
+.cover {
+    flex: none;
+    display: block;
+    width: 46px;
+    height: 46px;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--raised);
+}
+.cover.round {
+    border-radius: 50%;
+}
+.cover.big {
+    width: 72px;
+    height: 72px;
+    border-radius: 6px;
+    font-size: 26px;
+}
+.cover.ph {
+    display: grid;
+    place-items: center;
+    font: 800 18px/1 var(--font-display);
+    color: #ffffff;
+    background: hsl(var(--h) 38% 28%);
+}
+
+/* ---------- Listen ---------- */
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+}
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 6px;
+    border-radius: 6px;
+}
+.row:hover {
+    background: var(--raised);
+}
+.rank {
+    flex: none;
+    width: 18px;
+    text-align: center;
+    color: var(--faint);
+    font-weight: 700;
+    font-size: 14px;
+}
+.meta {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+}
+.meta strong {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sub {
+    color: var(--muted);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+p.sub {
+    white-space: normal;
+}
+.badge {
+    flex: none;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+/* ---------- Balken ---------- */
+.bar {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--raised);
+    overflow: hidden;
+}
+.bar > i {
+    display: block;
+    height: 100%;
+    width: calc(var(--w, 0) * 100%);
+    border-radius: 99px;
+    background: var(--c, var(--a));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+    }
+}

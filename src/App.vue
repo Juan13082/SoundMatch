@@ -1,74 +1,103 @@
 <script setup>
-import { ref, onMounted } from 'vue';
-import { redirectToSpotifyLogin, handleSpotifyCallback, fetchUserData } from './spotify.js';
-import AppHeader from './AppHeader.vue';
-import MatchBanner from './MatchBanner.vue';
-import NowPlayingCard from './NowPlayingCard.vue';
-import TopArtistsList from './TopArtistsList.vue';
-import TopTracksList from './TopTracksList.vue';
-import MinutesBar from './MinutesBar.vue';
+import { onBeforeUnmount, onMounted } from 'vue'
+import { useSoundMatch } from '@/composables/useSoundMatch'
+import AppHeader from '@/components/AppHeader.vue'
+import NoticeBar from '@/components/NoticeBar.vue'
+import MatchHero from '@/components/MatchHero.vue'
+import SectionBlock from '@/components/SectionBlock.vue'
+import SlotPair from '@/components/SlotPair.vue'
+import NowPlayingCard from '@/components/NowPlayingCard.vue'
+import GenreChart from '@/components/GenreChart.vue'
+import TopList from '@/components/TopList.vue'
+import MinutesCompare from '@/components/MinutesCompare.vue'
+import TopSongCard from '@/components/TopSongCard.vue'
+import RangePicker from '@/components/RangePicker.vue'
+import Top50View from '@/components/Top50View.vue'
+import CompareExtras from '@/components/CompareExtras.vue'
+import ViewTabs from '@/components/ViewTabs.vue'
 
-const users = ref([
-  { id: 'A', name: 'User A', initials: 'UA', minutes: 0, currentTrack: null, topArtists: [], topTracks: [], connected: false },
-  { id: 'B', name: 'User B', initials: 'UB', minutes: 0, currentTrack: null, topArtists: [], topTracks: [], connected: false }
-]);
+const { state, rangeInfo, init, dispose } = useSoundMatch()
 
-const connectUser = (userId) => {
-  redirectToSpotifyLogin(userId);
-};
-
-const logoutUser = (userId) => {
-  const index = userId === 'A' ? 0 : 1;
-  users.value[index].connected = false;
-};
-
-onMounted(async () => {
-  await handleSpotifyCallback();
-  const dataA = await fetchUserData('A');
-  if (dataA) users.value[0] = { ...users.value[0], ...dataA };
-});
+onMounted(init)
+onBeforeUnmount(dispose)
 </script>
 
 <template>
-  <div class="soundmatch">
-    <AppHeader :users="users" @connect="connectUser" @logout="logoutUser" />
-    <MatchBanner :userA="users[0]" :userB="users[1]" />
-    <section class="grid-2">
-      <NowPlayingCard :user="users[0]" />
-      <NowPlayingCard :user="users[1]" />
-    </section>
-    <section class="grid-2">
-      <TopArtistsList :artists="users[0].topArtists" />
-      <TopArtistsList :artists="users[1].topArtists" />
-    </section>
-    <section class="grid-2">
-      <TopTracksList :tracks="users[0].topTracks" />
-      <TopTracksList :tracks="users[1].topTracks" />
-    </section>
-    <MinutesBar :userA="users[0]" :userB="users[1]" />
-  </div>
+  <AppHeader />
+
+  <main class="wrap">
+    <ViewTabs />
+    <NoticeBar />
+
+    <Top50View v-if="state.view === 'top50'" />
+
+    <template v-else>
+    <MatchHero />
+    <RangePicker />
+
+    <SectionBlock id="now" title="Läuft gerade" hint="Aktualisiert sich alle 10 Sekunden.">
+      <SlotPair v-slot="{ side, user }">
+        <NowPlayingCard :side="side" :user="user" />
+      </SlotPair>
+    </SectionBlock>
+
+    <SectionBlock id="genres" title="Genres" :hint="`Anteil an den Top-Künstlern ${rangeInfo.text}.`">
+      <GenreChart />
+    </SectionBlock>
+
+    <SectionBlock
+      id="artists"
+      title="Top-Künstler"
+      :hint="`${rangeInfo.label}. „Beide“ heisst: auch in der Top 20 des anderen.`"
+    >
+      <SlotPair v-slot="{ side, user }">
+        <TopList :side="side" :user="user" kind="artists" />
+      </SlotPair>
+    </SectionBlock>
+
+    <SectionBlock id="tracks" title="Top-Tracks" :hint="rangeInfo.label + '.'">
+      <SlotPair v-slot="{ side, user }">
+        <TopList :side="side" :user="user" kind="tracks" />
+      </SlotPair>
+    </SectionBlock>
+
+    <SectionBlock
+      id="minutes"
+      title="Gehörte Minuten"
+      hint="Geschätzt aus den letzten 50 abgespielten Songs der letzten 7 Tage."
+    >
+      <MinutesCompare />
+    </SectionBlock>
+
+    <SectionBlock id="top" title="Song der Woche" hint="Am häufigsten gehört in den letzten 7 Tagen.">
+      <SlotPair v-slot="{ side, user }">
+        <TopSongCard :side="side" :user="user" />
+      </SlotPair>
+    </SectionBlock>
+
+    <CompareExtras />
+
+    <footer class="foot">
+      <p>
+        Daten kommen direkt von der Spotify Web API. Spotify bietet Top-Listen nur für 4 Wochen, 6 Monate und 12 Monate;
+        die 7 Tage sind eine Näherung. Es werden keine Daten auf einem Server gespeichert; die Anmeldung bleibt nur in
+        deinem Browser.
+      </p>
+    </footer>
+    </template>
+  </main>
 </template>
 
-<style>
-html, body, #app {
+<style scoped>
+.foot {
+  margin-top: 56px;
+  padding-block: 24px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 12.5px;
+  max-width: 70ch;
+}
+.foot p {
   margin: 0;
-  padding: 0;
-  width: 100%;
-  background: #121212;
-  color: #fff;
-  font-family: system-ui, sans-serif;
-}
-.soundmatch {
-  width: 100%;
-  padding: 2vw 4vw;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2vw;
-  width: 100%;
 }
 </style>
